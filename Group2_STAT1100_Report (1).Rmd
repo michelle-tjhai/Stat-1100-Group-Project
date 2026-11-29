@@ -1,0 +1,169 @@
+---
+title: "Heart Disease classification Group"
+output:
+  word_document: default
+  html_document:
+    df_print: paged
+---
+
+
+# STAT 1100 Group Project Starter Script
+# Methodology Framework: Machine Learning Essentials (Chapter 32)
+
+# -------------------------------------------------------------------------
+# Load required packages
+# -------------------------------------------------------------------------
+```{r}
+library(caret)
+
+library(rpart)
+
+library(rpart.plot)
+
+# -------------------------------------------------------------------------
+# STEP 1: Load and Clean Clinical Health Data
+# -------------------------------------------------------------------------
+heart_data <- read.csv("heart.csv")
+
+head(heart_data)
+
+str(heart_data)
+
+# create original dataset file
+write.csv(heart_data, "Heart_Original.csv", row.names = FALSE)
+
+# Remove duplicate rows
+heart_data <- unique(heart_data)
+
+# Create cleaned dataset file
+write.csv(heart_data, "Heart_Cleaned.csv", row.names = FALSE)
+
+# Convert the numerical target to a descriptive category factor
+heart_data$target <- factor(
+  heart_data$target,
+  levels = c(0, 1),
+  labels = c("No_Disease", "Disease")
+)
+
+#-------------------------------------------------------------------------
+# STEP 2: Balanced 80/20 Data Partitioning #-------------------------------------------------------------------------
+ set.seed(123) # Lock seed for consistent groups across computers
+
+# Generate training indices preserving class balance
+train_index <- createDataPartition(heart_data$target, p = 0.80, list = FALSE)
+train_data  <- heart_data[train_index, ]
+test_data   <- heart_data[-train_index, ]
+
+#Create files for both train and test datas
+write.csv(train_data, "Train_Data.csv", row.names = FALSE)
+
+write.csv(test_data, "Test_Data.csv", row.names = FALSE)
+
+#-----------------------------------------------------------------------------
+# 1. Fit basic classification tree (default rpart)
+#-----------------------------------------------------------------------------
+ 
+ set.seed(123)
+ model1<-rpart(target~.,data=train_data,method="class")
+ tree_plot <- model1
+attr(tree_plot, "ylevels") <- c("No", "Yes")
+
+par(xpd = NA)
+
+plot(tree_plot, uniform = TRUE,
+     margin = 0.01,
+     compress = FALSE,
+     branch = 0.5,
+     main = "Heart Decision Classification")
+
+text(tree_plot, use.n = TRUE, cex = 0.9)
+
+#-----------------------------------------------------------------------------
+# Predict on test set and compute classification accuracy
+#-----------------------------------------------------------------------------
+
+ predicted.classes<-model1 |> predict(test_data,type="class")
+ head(predicted.classes)
+
+# compute classification accuracy
+
+accuracy<- mean(predicted.classes == test_data$target)
+
+round(accuracy*100,2)
+
+#----------------------------------------------------------------------------
+
+# STEP 3: 10-Fold Cross-Validation for Tuning CP
+
+#----------------------------------------------------------------------------
+# Validation Framework
+cv_settings <- trainControl(method = "cv", number = 10)
+
+# Finding the best cp value
+
+tuned_tree<-train(
+target~., 
+data=train_data, 
+method = "rpart",
+trControl = cv_settings, 
+tuneLength = 10
+)
+
+# Optimization Plot (Accuracy vs cp curve)
+plot(
+tuned_tree, 
+main = "Cross Validation Accuracy vs Complexity Parameter(cp)"
+)
+
+# 2. Pruned decision tree using 10-fold cross-validation
+ set.seed(123)
+ model2 <-train(
+ target~ ., data = train_data, method = "rpart", 
+ trControl = trainControl("cv", number = 10), 
+ tuneLength = 10
+)
+
+plot(model2)
+model2$bestTune
+par(xpd=NA)
+plot(model2$finalModel)
+text(model2$finalModel, digits =3)
+model2$finalModel
+
+#----------------------------------------------------------------------------
+# STEP 4: Final Testing and Performance Evaluation via table 
+#---------------------------------------------------------------------------
+
+# Generate predictions on the unseen test set
+predictions <- predict(tuned_tree, newdata = test_data)
+
+# Build the confusion matrix table (Actual rows vs Predicted columns)
+confusion_table <- table(Actual = test_data$target, Predicted = predictions)
+
+print("--- Test Set Confusion Matrix Table ---")
+print(confusion_table)
+
+# Calculate overall Test Accuracy Rate
+correct_counts <- sum(diag(confusion_table))
+total_counts <- sum(confusion_table)
+test_accuracy <- correct_counts / total_counts
+
+cat("\nFinal Calculated Test Accuracy Rate:", round(test_accuracy * 100, 2),"%\n")
+
+# Calculate  Sensitivity and Specificity from the table
+# Rows: "No_Disease", "Disease" | Columns: "No_Disease", "Disease"
+tn <- confusion_table["No_Disease", "No_Disease"]
+fp <- confusion_table["No_Disease", "Disease"]
+fn <- confusion_table["Disease", "No_Disease"]
+tp <- confusion_table["Disease", "Disease"]
+
+sensitivity <- tp / (tp + fn) # True Positive Rate: correctly identifying Disease
+specificity <- tn / (tn +fp)  # True Negative Rate: correctly identifying No_Disease
+
+cat("Sensitivity (Disease recall):", round(sensitivity * 100, 2), "%\n")
+cat("Specificity (No_Disease recall):", round(specificity *100, 2), "%\n")
+
+```
+
+
+
