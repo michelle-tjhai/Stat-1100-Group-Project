@@ -63,6 +63,9 @@ write.csv(test_data, "Test_Data.csv", row.names = FALSE)
 
 set.seed(123)
 model1<-rpart(target~.,data=train_data,method="class")
+
+dev.new(width = 16, height 12)
+
 tree_plot <- model1
 attr(tree_plot, "ylevels") <- c("No", "Yes")
 
@@ -74,10 +77,11 @@ plot(tree_plot, uniform = TRUE,
      branch = 0.5,
      main = "Heart Decision Classification")
 
+
 text(tree_plot, use.n = TRUE, cex = 0.9)
-par(xpd=NA)
-plot(model1,uniform=TRUE,margin=0.2,main = "Heart Decision Classification")
-text(model1,use.n=TRUE,all= TRUE,pretty=0,cex=0.9)
+
+
+
 
 # -----------------------------------------------------------------------------
 # Predict on test set and compute classification accuracy
@@ -131,3 +135,42 @@ par(xpd=NA)
 plot(model2$finalModel)
 text(model2$finalModel, digits =3)
 model2$finalModel
+
+```{r}
+
+#---------------------------------------------------------------------------------------------------------------------
+
+#STEP 4: Unseen Predictions and Matrix Table Evaluation 
+
+#---------------------------------------------------------------------------------------------------------------------
+
+#Predicting the outcomes on an independent test data
+
+predictions<-predict(tuned_tree, newdata = test_data)
+
+#Baseline confusion Matrix table
+confusion_table <- table(Actual = test_data$target, Predicted = predictions)
+
+print("---Test Set Confusion Matrix Table---")
+print(confusion_table)
+
+#Calculating the final Accuracy Rate for the Table Matrics
+correct_counts<-sum(diag(confusion_table))
+total_counts <- sum(confusion_table)
+test_accuracy<-correct_counts/total_counts
+
+cat("\nFinal Calculated Test Accuracy Rate:", round(test_accuracy*100, 2),"%\n")
+
+#-----------------------------------------------------------------------------
+
+#Calculations of Sensitivity and Specificity
+
+#-------------------------------------------------------------------------------
+
+sensitivity = 28/(28+4)
+specificity = 15/(15+12)
+
+print(sensitivity)
+print(specificity)
+
+```
