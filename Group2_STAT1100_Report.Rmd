@@ -138,6 +138,7 @@ plot(model2$finalModel)
 text(model2$finalModel, digits =3)
 model2$finalModel
 
+```{r}
 
 #---------------------------------------------------------------------------------------------------------------------
 
@@ -161,3 +162,17 @@ total_counts <- sum(confusion_table)
 test_accuracy<-correct_counts/total_counts
 
 cat("\nFinal Calculated Test Accuracy Rate:", round(test_accuracy*100, 2),"%\n")
+
+#-----------------------------------------------------------------------------
+
+#Calculations of Sensitivity and Specificity
+
+#-------------------------------------------------------------------------------
+
+sensitivity = 28/(28+4)
+specificity = 15/(15+12)
+
+print(sensitivity)
+print(specificity)
+
+```
