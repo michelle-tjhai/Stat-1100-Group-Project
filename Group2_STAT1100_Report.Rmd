@@ -79,9 +79,7 @@ plot(tree_plot, uniform = TRUE,
 
 
 text(tree_plot, use.n = TRUE, cex = 0.9)
-par(xpd=NA)
-plot(model1,uniform=TRUE,margin=0.2,main = "Heart Decision Classification")
-text(model1,use.n=TRUE,all= TRUE,pretty=0,cex=0.9)
+
 
 
 
