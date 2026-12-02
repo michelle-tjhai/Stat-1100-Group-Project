@@ -64,7 +64,6 @@ write.csv(test_data, "Test_Data.csv", row.names = FALSE)
 set.seed(123)
 model1<-rpart(target~.,data=train_data,method="class")
 
-dev.new(width = 16, height 12)
 
 tree_plot <- model1
 attr(tree_plot, "ylevels") <- c("No", "Yes")
@@ -87,12 +86,18 @@ text(tree_plot, use.n = TRUE, cex = 0.9)
 # Predict on test set and compute classification accuracy
 # -----------------------------------------------------------------------------
 
-predicted.classes<-model1 |> predict(test_data,type="class")
+predicted.classes<-predict(tree_plot,  test_data,type="class")
 head(predicted.classes)
 
-# compute classification accuracy
+#check factors levels
+levels(predicted.classes)
+levels(test_data$target)
 
-accuracy<- mean(predicted.classes == test_data$target)
+# compute classification accuracy
+accuracy<- mean(
+  as.character(predicted.classes) ==
+    as.character(test_data$target)
+)
 
 round(accuracy*100,2)
 
@@ -129,14 +134,14 @@ tuneLength = 10
 )
 
 plot(model2)
-```
+
 model2$bestTune
 par(xpd=NA)
 plot(model2$finalModel)
 text(model2$finalModel, digits =3)
 model2$finalModel
 
-```{r}
+
 
 #---------------------------------------------------------------------------------------------------------------------
 

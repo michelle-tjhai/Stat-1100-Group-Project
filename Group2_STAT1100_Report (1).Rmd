@@ -72,8 +72,6 @@ par(xpd = NA)
 
 plot(tree_plot, uniform = TRUE,
      margin = 0.01,
-     compress = FALSE,
-     branch = 0.5,
      main = "Heart Decision Classification")
 
 text(tree_plot, use.n = TRUE, cex = 0.9)
